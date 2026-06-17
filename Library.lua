@@ -54,11 +54,11 @@
  Library:Notification("Внимание", "Проверьте настройки", 3, "warning")
  Library:Notification("Ошибка", "Пример ошибки", 3, "error")
 
- Library:Toggle() -- animated show/hide
+ -- RightShift скрывает/показывает меню (см. inject.lua)
 ================================================================================
 ]]
 
-local VERSION = "1.0.0"
+local VERSION = "1.0.1"
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -354,12 +354,87 @@ local function colorToTable(c)
 	return { math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5) }
 end
 
-local function tableToColor(t)
-	if type(t) ~= "table" then return Color3.new(1, 1, 1) end
-	return Color3.fromRGB(t[1] or 255, t[2] or 255, t[3] or 255)
+local function getPlayer()
+	return Players.LocalPlayer or Players.PlayerAdded:Wait()
 end
 
--- ─── File System ─────────────────────────────────────────────────────────────
+-- Родитель GUI: gethui/CoreGui для executor, иначе PlayerGui
+local function getGuiParent(customParent)
+	if customParent then
+		return customParent
+	end
+	if typeof(gethui) == "function" then
+		return gethui()
+	end
+	local coreGui = game:GetService("CoreGui")
+	if coreGui then
+		return coreGui
+	end
+	local player = getPlayer()
+	return player:WaitForChild("PlayerGui", 15)
+end
+
+local function parentScreenGui(screenGui, parent)
+	if syn and typeof(syn.protect_gui) == "function" then
+		syn.protect_gui(screenGui)
+	end
+	if typeof(cloneref) == "function" and parent == game:GetService("CoreGui") then
+		parent = cloneref(parent)
+	end
+	screenGui.Parent = parent
+	screenGui.Enabled = true
+end
+
+local function httpGet(url)
+	local ok, body = pcall(function()
+		if game.HttpGet then
+			return game:HttpGet(url)
+		end
+		if game.HttpGetAsync then
+			return game:HttpGetAsync(url)
+		end
+	end)
+	if ok and body and body ~= "" then
+		return body
+	end
+	if syn and typeof(syn.request) == "function" then
+		local res = syn.request({ Url = url, Method = "GET" })
+		if res and res.Body then return res.Body end
+	end
+	if http and typeof(http.request) == "function" then
+		local res = http.request({ Url = url, Method = "GET" })
+		if res and res.Body then return res.Body end
+	end
+	if typeof(request) == "function" then
+		local res = request({ Url = url, Method = "GET" })
+		if res and res.Body then return res.Body end
+	end
+	error("ALib: HttpGet недоступен в этой среде", 0)
+end
+
+local function loadLibraryFromUrl(url)
+	url = url or "https://raw.githubusercontent.com/GRYurv/Lib-GUI-Roblox/main/Library.lua"
+	local source = httpGet(url)
+	if not source or source == "" then
+		error("ALib: пустой ответ от сервера", 0)
+	end
+	if source:find("<!DOCTYPE", 1, true) or source:find("<html", 1, true) then
+		error("ALib: сервер вернул HTML (проверьте URL или доступность репозитория)", 0)
+	end
+	local fn, compileErr = loadstring(source)
+	if not fn then
+		error("ALib: ошибка компиляции: " .. tostring(compileErr), 0)
+	end
+	local ok, result = pcall(fn)
+	if not ok then
+		error("ALib: ошибка выполнения библиотеки: " .. tostring(result), 0)
+	end
+	if type(result) ~= "table" then
+		error("ALib: библиотека не вернула таблицу", 0)
+	end
+	return result
+end
+
 
 local hasFileSystem = type(writefile) == "function" and type(readfile) == "function"
 
@@ -394,8 +469,10 @@ local function loadFromFile(path)
 			return nil
 		end)
 		if ok and content then
-			local decoded = HttpService:JSONDecode(content)
-			if decoded then return decoded end
+			local decodeOk, decoded = pcall(function()
+				return HttpService:JSONDecode(content)
+			end)
+			if decodeOk and decoded then return decoded end
 		end
 	end
 	return _G.ALibRoblox_Config
@@ -420,12 +497,7 @@ local function initTooltip()
 	tooltipGui.ResetOnSpawn = false
 	tooltipGui.DisplayOrder = 999
 	tooltipGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	local player = Players.LocalPlayer
-	if player then
-		tooltipGui.Parent = player:WaitForChild("PlayerGui")
-	else
-		tooltipGui.Parent = game:GetService("CoreGui")
-	end
+	parentScreenGui(tooltipGui, getGuiParent())
 
 	tooltipFrame = Instance.new("Frame")
 	tooltipFrame.Name = "Tooltip"
@@ -496,12 +568,7 @@ local function initNotifyGui()
 	notifyGui.ResetOnSpawn = false
 	notifyGui.DisplayOrder = 998
 	notifyGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	local player = Players.LocalPlayer
-	if player then
-		notifyGui.Parent = player:WaitForChild("PlayerGui")
-	else
-		notifyGui.Parent = game:GetService("CoreGui")
-	end
+	parentScreenGui(notifyGui, getGuiParent())
 	notifyContainer = Instance.new("Frame")
 	notifyContainer.Name = "Container"
 	notifyContainer.Size = UDim2.new(1, 0, 1, 0)
@@ -694,8 +761,10 @@ end
 
 function Library:LoadConfig(path)
 	path = path or self._configPath
-	local data = loadFromFile(path)
-	if not data then return false end
+	local ok, data = pcall(function()
+		return loadFromFile(path)
+	end)
+	if not ok or not data then return false end
 	if data.theme and self.Themes[data.theme] then
 		self._currentTheme = data.theme
 	end
@@ -839,8 +908,6 @@ function Library:CreateWatermark(text, options)
 		sg.Name = "ALibWatermark"
 		sg.ResetOnSpawn = false
 		sg.DisplayOrder = 50
-		local player = Players.LocalPlayer
-		sg.Parent = player and player:WaitForChild("PlayerGui") or game:GetService("CoreGui")
 		local lbl = Instance.new("TextLabel")
 		lbl.Size = UDim2.fromOffset(400, 24)
 		lbl.BackgroundTransparency = 1
@@ -862,6 +929,7 @@ function Library:CreateWatermark(text, options)
 		end
 		wm._gui = sg
 		wm._label = lbl
+		parentScreenGui(sg, getGuiParent())
 		wm._connection = RunService.RenderStepped:Connect(function()
 			fpsCounter += 1
 			if tick() - lastFps >= 1 then
@@ -1036,6 +1104,10 @@ function Library:CreateWindow(config)
 	win._minWidth = minW
 	win._minHeight = minH
 
+	if not win._themes[win._currentTheme] then
+		win._currentTheme = "Dark"
+	end
+
 	local theme = win._themes[win._currentTheme] or BUILTIN_THEMES.Dark
 
 	local screenGui = Instance.new("ScreenGui")
@@ -1043,14 +1115,8 @@ function Library:CreateWindow(config)
 	screenGui.ResetOnSpawn = false
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.DisplayOrder = config.displayOrder or 10
-	local player = Players.LocalPlayer
-	if config.parent then
-		screenGui.Parent = config.parent
-	elseif player then
-		screenGui.Parent = player:WaitForChild("PlayerGui")
-	else
-		screenGui.Parent = game:GetService("CoreGui")
-	end
+	screenGui.IgnoreGuiInset = true
+	parentScreenGui(screenGui, getGuiParent(config.parent))
 
 	local mainFrame = Instance.new("Frame")
 	mainFrame.Name = "MainFrame"
@@ -1417,10 +1483,23 @@ function Library:CreateWindow(config)
 		if state.x and state.y then
 			mf.Position = UDim2.fromOffset(state.x, state.y)
 		end
-		if state.visible ~= nil then
-			self._visible = state.visible
-			mf.Visible = state.visible
-		end
+		-- visible из конфига не применяем при старте — иначе меню может быть скрыто
+	end
+
+	function win:Show()
+		if self._destroyed then return end
+		self._visible = true
+		local g = self._gui
+		g.screenGui.Enabled = true
+		g.mainFrame.Visible = true
+		g.mainFrame.BackgroundTransparency = 0
+		g.mainScale.Scale = 1
+	end
+
+	function win:Hide()
+		if self._destroyed then return end
+		self._visible = false
+		self._gui.mainFrame.Visible = false
 	end
 
 	function win:ApplyTheme(themeName)
@@ -2489,6 +2568,7 @@ function Library:CreateWindow(config)
 			self:_applyWindowState(self._pendingWindowState)
 		end
 		self:ApplyTheme(self._currentTheme)
+		self:Show()
 		return self
 	end
 
@@ -2544,6 +2624,11 @@ function Library:CreateWindow(config)
 		win:_applyWindowState(win._pendingWindowState or self._pendingWindowState)
 	end
 	win:ApplyTheme(win._currentTheme)
+	task.defer(function()
+		if not win._destroyed and win.Show then
+			win:Show()
+		end
+	end)
 	return win
 end
 
@@ -2595,6 +2680,54 @@ function Library:Destroy()
 	self._elements = {}
 	self._notifyQueue = {}
 	self._notifyShowing = false
+end
+
+-- Безопасная загрузка с GitHub (с понятными ошибками в консоли)
+function Library.Load(url)
+	return loadLibraryFromUrl(url)
+end
+
+-- Готовое демо-меню одной командой
+function Library:RunDemo()
+	self:SetLanguage("ru")
+	self:CreateTheme({
+		name = "Ocean",
+		backgroundColor = Color3.fromRGB(5, 15, 30),
+		backgroundColor2 = Color3.fromRGB(10, 25, 50),
+		accentColor = Color3.fromRGB(0, 200, 255),
+		accentColor2 = Color3.fromRGB(0, 120, 200),
+	})
+	local Window = self:CreateWindow({
+		title = "ALib Demo",
+		name = "ALibDemo",
+		theme = "Ocean",
+		size = Vector2.new(580, 460),
+	})
+	local Main = Window:AddTab("Главная", "🏠")
+	local Combat = Window:AddTab("Бой", "⚔")
+	local sec = Main:AddSection("Основное")
+	sec:AddButton("Тест", function()
+		self:Notification("OK", "Меню работает!", 3, "success")
+	end, { tooltip = "Нажми", description = "test" })
+	sec:AddToggle("ESP", false, function(v) print("[ALib] ESP:", v) end)
+	sec:AddSlider("FOV", 60, 120, 90, function(v) end)
+	sec:AddDropdown("Режим", { "Legit", "Rage" }, "Legit", function(v) end)
+	sec:AddColorpicker("Цвет", Color3.fromRGB(255, 80, 80), function() end)
+	sec:AddBind("Аим", Enum.KeyCode.E, function(s) print("[ALib] Hold:", s) end, { mode = "hold" })
+	Combat:AddSection("Аим"):AddToggle("Silent", false, function() end)
+	self:CreateWatermark("ALib v" .. self.Version, { showFps = true, showTime = true })
+	Window:Build()
+	self:LoadConfig()
+	self:Notification("ALib", "Меню загружено! RightShift — скрыть/показать", 5, "success")
+	local UIS = game:GetService("UserInputService")
+	UIS.InputBegan:Connect(function(input, processed)
+		if processed then return end
+		if input.KeyCode == Enum.KeyCode.RightShift then
+			self:Toggle()
+		end
+	end)
+	print("[ALib] Demo ready. RightShift = toggle menu.")
+	return Window
 end
 
 return Library

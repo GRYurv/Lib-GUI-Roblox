@@ -84,11 +84,11 @@ Library:CreateWatermark("ALib Demo v" .. Library.Version, {
     color = Color3.fromRGB(0, 220, 255),
 })
 
--- Конфиг
-Library:LoadConfig()
-
 -- Финализация (вкладка «Настройки» + редактор тем)
 Window:Build()
+
+-- Конфиг после Build — когда все элементы и флаги зарегистрированы
+Library:LoadConfig()
 
 -- Очередь уведомлений
 Library:Notification("Инфо", "Библиотека загружена", 3, "info")
