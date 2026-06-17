@@ -37,11 +37,9 @@
 
 ```lua
 local Library = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/YOUR_USERNAME/ALibRoblox/main/Library.lua"
+    "https://raw.githubusercontent.com/GRYurv/Lib-GUI-Roblox/main/Library.lua"
 ))()
 ```
-
-Замените `YOUR_USERNAME` на ваш логин GitHub после публикации репозитория.
 
 **Требования:**
 - Executor должен поддерживать `game:HttpGet` (или аналог)
@@ -67,7 +65,9 @@ local Library = require(script.Parent.Library)
 ## Быстрый старт
 
 ```lua
-local Library = loadstring(game:HttpGet("URL/Library.lua"))()
+local Library = loadstring(game:HttpGet(
+    "https://raw.githubusercontent.com/GRYurv/Lib-GUI-Roblox/main/Library.lua"
+))()
 
 Library:SetLanguage("ru")
 
@@ -473,7 +473,7 @@ esp:SetTooltip("Новая подсказка")
 ### HttpGet возвращает 404
 
 - Репозиторий должен быть **публичным**
-- Путь: `https://raw.githubusercontent.com/USER/ALibRoblox/main/Library.lua`
+- Путь: `https://raw.githubusercontent.com/GRYurv/Lib-GUI-Roblox/main/Library.lua`
 - Убедитесь, что файл залит в ветку `main`
 
 ### Конфиг не сохраняется

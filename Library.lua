@@ -5,7 +5,9 @@
 
  USAGE EXAMPLE (uncomment and run after loading the library):
 
- local Library = loadstring(game:HttpGet("YOUR_RAW_URL/Library.lua"))()
+ local Library = loadstring(game:HttpGet(
+     "https://raw.githubusercontent.com/GRYurv/Lib-GUI-Roblox/main/Library.lua"
+ ))()
  Library:SetLanguage("ru")
 
  Library:CreateTheme({

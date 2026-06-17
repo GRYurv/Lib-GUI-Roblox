@@ -36,11 +36,9 @@
 
 ### Executor (recommended)
 
-Replace `YOUR_USERNAME` with your GitHub username after publishing:
-
 ```lua
 local Library = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/YOUR_USERNAME/ALibRoblox/main/Library.lua"
+    "https://raw.githubusercontent.com/GRYurv/Lib-GUI-Roblox/main/Library.lua"
 ))()
 ```
 
@@ -61,7 +59,7 @@ local Library = require(script.Parent.Library)
 
 ```lua
 local Library = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/YOUR_USERNAME/ALibRoblox/main/Library.lua"
+    "https://raw.githubusercontent.com/GRYurv/Lib-GUI-Roblox/main/Library.lua"
 ))()
 
 Library:SetLanguage("ru")
@@ -103,7 +101,7 @@ See [docs/PUBLISHING.md](docs/PUBLISHING.md) for a step-by-step guide (Russian).
 After publishing, update URLs in your scripts:
 
 ```
-https://raw.githubusercontent.com/YOUR_USERNAME/ALibRoblox/main/Library.lua
+https://raw.githubusercontent.com/GRYurv/Lib-GUI-Roblox/main/Library.lua
 ```
 
 ---

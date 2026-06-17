@@ -9,9 +9,8 @@ local Library
 if script and script.Parent then
     Library = require(script.Parent.Parent.Library)
 else
-    -- Замените YOUR_USERNAME после публикации на GitHub:
     Library = loadstring(game:HttpGet(
-        "https://raw.githubusercontent.com/YOUR_USERNAME/ALibRoblox/main/Library.lua"
+        "https://raw.githubusercontent.com/GRYurv/Lib-GUI-Roblox/main/Library.lua"
     ))()
 end
 

@@ -31,11 +31,9 @@ git commit -m "Initial release: ALibRoblox GUI library v1.0.0"
 
 ## Шаг 3. Привяжите remote и отправьте код
 
-Замените `YOUR_USERNAME` на ваш логин GitHub:
-
 ```powershell
 git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/ALibRoblox.git
+git remote add origin https://github.com/GRYurv/Lib-GUI-Roblox.git
 git push -u origin main
 ```
 
@@ -57,7 +55,7 @@ gh repo create ALibRoblox --public --source=. --remote=origin --push
 После push откройте в браузере:
 
 ```
-https://raw.githubusercontent.com/YOUR_USERNAME/ALibRoblox/main/Library.lua
+https://raw.githubusercontent.com/GRYurv/Lib-GUI-Roblox/main/Library.lua
 ```
 
 Должен отображаться исходный код библиотеки (не HTML-страница с 404).
@@ -70,7 +68,7 @@ https://raw.githubusercontent.com/YOUR_USERNAME/ALibRoblox/main/Library.lua
 
 ```lua
 local Library = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/YOUR_USERNAME/ALibRoblox/main/Library.lua"
+    "https://raw.githubusercontent.com/GRYurv/Lib-GUI-Roblox/main/Library.lua"
 ))()
 ```
 
@@ -108,7 +106,7 @@ Single-file Luau GUI library for Roblox. Tabs, themes, config, search, notificat
 Для релизов URL будет:
 
 ```
-https://github.com/YOUR_USERNAME/ALibRoblox/releases/download/v1.0.0/Library.lua
+https://github.com/GRYurv/Lib-GUI-Roblox/releases/download/v1.0.0/Library.lua
 ```
 
 > Для `HttpGet` чаще используют **raw** URL из ветки `main` — он всегда указывает на последнюю версию.
