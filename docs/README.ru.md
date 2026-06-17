@@ -64,6 +64,20 @@ local Library = require(script.Parent.Library)
 
 ## Быстрый старт
 
+### Способ 1: inject.lua (рекомендуется)
+
+Скопируйте **весь** файл [`inject.lua`](../inject.lua) в executor и выполните. Меню появится сразу.
+
+### Способ 2: одна строка
+
+```lua
+loadstring(game:HttpGet(
+    "https://raw.githubusercontent.com/GRYurv/Lib-GUI-Roblox/main/Library.lua"
+))():RunDemo()
+```
+
+### Способ 3: вручную
+
 ```lua
 local Library = loadstring(game:HttpGet(
     "https://raw.githubusercontent.com/GRYurv/Lib-GUI-Roblox/main/Library.lua"
